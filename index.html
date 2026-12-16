@@ -14,13 +14,13 @@
   </style>
 </head>
 <body>
-  <div id="loader">Загрузка модели: 0%</div>
+  <div id="loader">Загрузка модели...</div>
 
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com",
-        "three/addons/": "https://unpkg.com"
+        "three": "https://jsdelivr.net",
+        "three/addons/": "https://jsdelivr.net"
       }
     }
   </script>
@@ -42,7 +42,6 @@
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     document.body.appendChild(renderer.domElement);
 
-    // Освещение (имитация дневного неба и солнца)
     const hemiLight = new THREE.HemisphereLight(0xffffff, 0x8d8d8d, 1.8);
     hemiLight.position.set(0, 50, 0);
     scene.add(hemiLight);
@@ -51,19 +50,16 @@
     dirLight.position.set(15, 30, 20);
     scene.add(dirLight);
 
-    // Управление пальцем и мышкой
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
 
-    // Загрузка FBX
     const loader = new FBXLoader();
     const loaderDiv = document.getElementById('loader');
 
     loader.load(
-      'model.fbx',
+      './model.fbx',
       (object) => {
-        // Автоматически подгоняем размер и ставим модель в центр экрана
         const box = new THREE.Box3().setFromObject(object);
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
@@ -83,7 +79,7 @@
         }
       },
       (error) => {
-        loaderDiv.textContent = 'Ошибка загрузки model.fbx';
+        loaderDiv.textContent = 'Ошибка: ' + error.message;
         console.error(error);
       }
     );
