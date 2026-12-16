@@ -9,21 +9,23 @@
     #loader {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
       background: rgba(0, 0, 0, 0.8); color: #fff; padding: 14px 24px;
-      border-radius: 10px; font-size: 16px; text-align: center; max-width: 85%;
+      border-radius: 10px; font-size: 16px; text-align: center;
     }
   </style>
-  <script>
-    const cdn = 'https://' + 'esm.sh/three@0.160.0';
-    document.write('<script type="importmap">' + JSON.stringify({
-      imports: {
-        "three": cdn,
-        "three/addons/": cdn + "/examples/jsm/"
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./three.module.js",
+        "three/addons/controls/OrbitControls.js": "./OrbitControls.js",
+        "three/addons/loaders/FBXLoader.js": "./FBXLoader.js",
+        "../curves/NURBSCurve.js": "./NURBSCurve.js",
+        "../libs/fflate.module.js": "./fflate.module.js"
       }
-    }) + '<\/script>');
+    }
   </script>
 </head>
 <body>
-  <div id="loader">Загрузка движка...</div>
+  <div id="loader">Загрузка модели: 0%</div>
 
   <script type="module">
     import * as THREE from 'three';
@@ -31,8 +33,6 @@
     import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
     const loaderDiv = document.getElementById('loader');
-    loaderDiv.textContent = 'Загрузка модели: 0%';
-
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xe8ecef);
 
@@ -45,17 +45,13 @@
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     document.body.appendChild(renderer.domElement);
 
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x8d8d8d, 1.8);
-    hemiLight.position.set(0, 50, 0);
-    scene.add(hemiLight);
-
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8d8d8d, 1.8));
     const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
     dirLight.position.set(15, 30, 20);
     scene.add(dirLight);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.05;
 
     const loader = new FBXLoader();
     loader.setResourcePath('./');
@@ -66,26 +62,19 @@
         const box = new THREE.Box3().setFromObject(object);
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
-
-        const maxDim = Math.max(size.x, size.y, size.z);
-        const scale = 15 / maxDim;
+        const scale = 15 / Math.max(size.x, size.y, size.z);
         object.scale.setScalar(scale);
-
         object.position.sub(center.multiplyScalar(scale));
         scene.add(object);
         loaderDiv.style.display = 'none';
       },
       (xhr) => {
         if (xhr.total > 0) {
-          const percent = Math.round((xhr.loaded / xhr.total) * 100);
-          loaderDiv.textContent = `Загрузка модели: ${percent}%`;
-        } else {
-          const mb = (xhr.loaded / (1024 * 1024)).toFixed(1);
-          loaderDiv.textContent = `Загружено: ${mb} МБ...`;
+          loaderDiv.textContent = `Загрузка модели: ${Math.round((xhr.loaded / xhr.total) * 100)}%`;
         }
       },
-      (error) => {
-        loaderDiv.textContent = 'Ошибка загрузки model.fbx: ' + error.message;
+      (err) => {
+        loaderDiv.textContent = 'Ошибка: ' + err.message;
       }
     );
 
